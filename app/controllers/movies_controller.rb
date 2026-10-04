@@ -5,13 +5,23 @@ class MoviesController < ApplicationController
   def index
   @all_ratings = Movie.all_ratings
 
-  if params[:ratings].present?
-    @ratings_to_show = params[:ratings].keys
-  else
-    @ratings_to_show = @all_ratings
-  end
+  settings_submitted = params[:ratings].present? || params[:sort_by].present?
 
-  @sort_by = params[:sort_by] if ['title', 'release_date'].include?(params[:sort_by])
+  if settings_submitted
+    @ratings_to_show = if params[:ratings].present?
+                         params[:ratings].keys
+                       else
+                         @all_ratings
+                       end
+
+    @sort_by = params[:sort_by] if ['title', 'release_date'].include?(params[:sort_by])
+
+    session[:ratings] = @ratings_to_show
+    session[:sort_by] = @sort_by
+  else
+    @ratings_to_show = session[:ratings] || @all_ratings
+    @sort_by = session[:sort_by]
+  end
 
   @movies = Movie.with_ratings(@ratings_to_show)
 
